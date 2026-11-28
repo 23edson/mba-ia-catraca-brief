@@ -1,0 +1,115 @@
+export type UserRole = "participant" | "organizer";
+
+export interface AuthUser {
+  id: string;
+  name: string;
+  email: string;
+  role: UserRole;
+}
+
+export class ApiError extends Error {
+  readonly status: number;
+  readonly code: string;
+
+  constructor(status: number, code: string, message: string) {
+    super(message);
+    this.status = status;
+    this.code = code;
+  }
+}
+
+let unauthorizedHandler: (() => void) | null = null;
+
+export function setUnauthorizedHandler(handler: (() => void) | null): void {
+  unauthorizedHandler = handler;
+}
+
+export async function apiRequest<T>(
+  path: string,
+  options: RequestInit = {},
+  config: { notifyOn401?: boolean } = {},
+): Promise<T> {
+  const headers = new Headers(options.headers);
+  if (options.body !== undefined && !headers.has("Content-Type")) {
+    headers.set("Content-Type", "application/json");
+  }
+
+  const res = await fetch(path, {
+    ...options,
+    headers,
+    credentials: "same-origin",
+  });
+
+  const data = (await res.json().catch(() => null)) as {
+    error?: string;
+    message?: string;
+  } | null;
+
+  if (!res.ok) {
+    if (res.status === 401 && config.notifyOn401 !== false) {
+      unauthorizedHandler?.();
+    }
+    throw new ApiError(
+      res.status,
+      data?.error ?? "request_failed",
+      data?.message ?? "Não foi possível concluir a requisição.",
+    );
+  }
+
+  return data as T;
+}
+
+export async function getCurrentUser(): Promise<AuthUser | null> {
+  try {
+    const res = await apiRequest<{ user: AuthUser }>(
+      "/api/auth/me",
+      { method: "GET" },
+      { notifyOn401: false },
+    );
+    return res.user;
+  } catch (err) {
+    if (err instanceof ApiError && err.status === 401) {
+      return null;
+    }
+    throw err;
+  }
+}
+
+export async function loginUser(
+  email: string,
+  password: string,
+): Promise<AuthUser> {
+  const res = await apiRequest<{ user: AuthUser }>(
+    "/api/auth/login",
+    {
+      method: "POST",
+      body: JSON.stringify({ email, password }),
+    },
+    { notifyOn401: false },
+  );
+  return res.user;
+}
+
+export async function registerParticipant(
+  name: string,
+  email: string,
+  password: string,
+): Promise<AuthUser> {
+  const res = await apiRequest<{ user: AuthUser }>(
+    "/api/auth/register",
+    {
+      method: "POST",
+      body: JSON.stringify({ name, email, password }),
+    },
+    { notifyOn401: false },
+  );
+  return res.user;
+}
+
+export async function logoutUser(): Promise<void> {
+  await apiRequest<{ ok: boolean }>(
+    "/api/auth/logout",
+    { method: "POST" },
+    { notifyOn401: false },
+  );
+}
