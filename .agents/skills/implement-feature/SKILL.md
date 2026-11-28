@@ -17,7 +17,7 @@ Autonomously implement a single feature from its `spec.md`, `plan.md`, and `cont
 1. Resolve the feature folder (`docs/F<ID>-<slug>/`) and verify all three files exist: `spec.md`, `plan.md`, `contract.md`. Abort if any is missing.
 2. Locate `docs/PRD.md` and verify every upstream dependency of this feature (PRD Section 8) is already implemented in the current branch. Abort if any dependency is missing.
 3. Verify `contract.md` has non-empty `## Prerequisites` and `## Coverage Manifest`.
-4. Read `AGENTS.md` (if present) for project rules, harness commands, and gates.
+4. Read `AGENTS.md` and all accepted ADRs in `docs/decisions/ADR-*.md` (`Status: Aceito`) for project rules, binding architectural boundaries (e.g., write-module boundaries, lock order, auth hooks), harness commands, and gates.
 
 ### Step 2: Load Context & Update Progress (Write 1)
 1. Read `spec.md`, `plan.md`, and `contract.md` in full. Do not eagerly sweep unrelated codebase files.

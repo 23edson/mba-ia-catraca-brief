@@ -14,8 +14,8 @@ Generate a complete, unambiguous PRD and its machine-readable tracking file (`pr
 ## Process (5 Phases)
 
 ### Phase 1: Initial Understanding
-1. Read the brief (`descricao.md` or user-supplied input) and inspect the target repo for existing code/docs.
-2. Summarize the product, actors, rules (`R01`–`R13`), fixed contracts (e.g., Partner API & simulated payment gateway), and repository state in one short paragraph.
+1. Read the brief (`descricao.md` or user-supplied input), `AGENTS.md`, and **all accepted ADRs in `docs/decisions/ADR-*.md`** (`Status: Aceito`) as **binding constraints** (they dictate architectural boundaries, concurrency/locking ownership, async gateway behavior, auth/port boundaries, and evaluation rules that MUST be respected when slicing features, `Consumes`/`Provides`, waves, and acceptance criteria).
+2. Summarize the product, actors, rules (`R01`–`R13`), fixed contracts (e.g., Partner API & simulated payment gateway), binding ADR constraints, and repository state in one short paragraph.
 
 ### Phase 2: Clarification Interview
 Clarify open product/decomposition decisions **one question at a time** (feature boundaries, stack constraints, parallel wave split, out-of-scope boundaries). Skip questions already answered by `descricao.md`. Confirm the proposed feature breakdown and waves before writing.
@@ -55,6 +55,7 @@ Before saving, verify every item:
 - [ ] Dependency table is a topological DAG matching Mermaid edges 1:1.
 - [ ] Waves are mechanically correct and at least one non-foundation wave has ≥2 features for parallel delivery.
 - [ ] Section 7 (Out of Scope) has no contradiction with Section 6.
+- [ ] All accepted ADRs in `docs/decisions/ADR-*.md` were read and respected (no feature boundary, wave split, capability, or acceptance criterion contradicts an accepted ADR).
 - [ ] Exactly 9 sections, starting with H1 title.
 
 ### Phase 5: Save PRD & Atomic `prd_progress.json`

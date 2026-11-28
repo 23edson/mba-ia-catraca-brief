@@ -21,7 +21,7 @@ Apply **Ponytail**: keep technical designs minimal, direct, and tailored to the 
 ### Step 1: Resolve Input & Pre-Analysis
 1. Locate `docs/PRD.md` (abort if missing; run `prd-writer` first) and resolve the target feature(s).
 2. Read PRD Section 8 (`Dependencies`, `Foundation Features`, `Execution Waves`). Warn if upstream dependencies or greenfield Foundation features are not yet implemented.
-3. **Codebase Pattern Discovery**: if codebase is non-empty, inspect runtime, framework, DB/ORM, auth, API style, validation, test runner, seeding convention, fixture paths, test config, and quality gates (`AGENTS.md`, `package.json`, `scripts/`, prior `docs/F*-*/contract.md`). Reuse established conventions verbatim.
+3. **Codebase Pattern & Binding ADR Discovery**: read **all accepted ADRs in `docs/decisions/ADR-*.md`** (`Status: Aceito`) and `AGENTS.md` first — accepted ADRs are binding architectural decisions (never reopen or contradict them in `spec.md`; reference the relevant `ADR-NNN` in Technical Decisions and reflect their proof strategies in `Testing Strategy` / `contract.md`). If codebase is non-empty, inspect runtime, framework, DB/ORM, auth, API style, validation, test runner, seeding convention, fixture paths, test config, and quality gates (`package.json`, `scripts/`, prior `docs/F*-*/contract.md`). Reuse established conventions verbatim.
 4. Load the target feature's Section 6 blocks (`Consumes`, `Provides`, `Capabilities`, `Experience`, `Error Handling`) and Section 9 ACs (both per-feature and **Cross-Feature Integration** criteria involving this feature).
 
 ### Step 2: Technical Clarification (Single-Feature Mode)
