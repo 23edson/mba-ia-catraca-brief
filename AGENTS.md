@@ -16,10 +16,11 @@ Porta de entrada para agentes de código neste repositório (`GEMINI.md` aponta 
 - **Derrubar ambiente (portas + containers)**: *(a definir no scaffold, ex.: `./scripts/down.sh`)*
 - **Rodar gates e testes automatizados**: *(a definir no scaffold, ex.: `./scripts/gates.sh`)*
 
-## Regras de Desenvolvimento (RTK + Ponytail)
+## Regras de Desenvolvimento (RTK + Ponytail + Context7)
 1. **RTK (Rust Token Killer)**: em comandos de terminal/git, use `rtk` como primeira escolha quando houver equivalente (`rtk git status`, `rtk ls`, `rtk grep`). Só use o comando bruto se o RTK não suportar a operação.
 2. **Ponytail (Lazy Senior Dev Mode)**: menor mudança completa que atende 100% do requisito. Sem abstrações especulativas, sem código morto, sem over-engineering. Nunca corte validação em trust boundaries, controle de concorrência (`R07`), isolamento de acesso (`R13`), integridade no cancelamento (`R11`) ou tratamento de erros.
-3. **Sem arquivos temporários na raiz**: nunca deixe scripts ou artefatos temporários soltos na raiz do projeto.
+3. **Context7 MCP (documentação da stack)**: ao especificar, configurar ou implementar recursos usando bibliotecas da stack (Fastify, `@fastify/static`, Zod, `pg`, Vite, React, Vitest, Biome), consulte o MCP `context7` (`resolve-library-id` + `query-docs`) para confirmar APIs e opções atuais antes de assumir comportamento de memória.
+4. **Sem arquivos temporários na raiz**: nunca deixe scripts ou artefatos temporários soltos na raiz do projeto.
 
 ## Mapa de Artefatos
 - **Decisões arquiteturais (ADRs)**: `docs/decisions/ADR-NNN-<titulo>.md`
