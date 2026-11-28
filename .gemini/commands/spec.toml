@@ -1,0 +1,8 @@
+description = "Generate spec.md, plan.md, and contract.md for a feature or wave using the spec-writer skill."
+prompt = """
+Load and follow the `spec-writer` skill (`.agents/skills/spec-writer/SKILL.md`) and its references.
+Write outputs under `docs/F<ID>-<kebab-name>/`.
+Honor RTK + Ponytail rules from `AGENTS.md`.
+
+User arguments: {{args}}
+"""

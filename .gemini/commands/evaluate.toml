@@ -1,0 +1,9 @@
+description = "Independently evaluate a feature against its contract.md (MUST run in a fresh/isolated session)."
+prompt = """
+Load and follow the `evaluator` skill (`.agents/skills/evaluator/SKILL.md`) and its references.
+CRITICAL: Only run this in a clean, independent context separate from the implementer.
+Ensure the generated `eval-report-<ISO-ts>.md` includes Date, Evaluated Commit SHA (`git rev-parse HEAD`), Tool, Model, and per-item Verdict + Evidence. Never edit prior reports.
+Honor RTK rules from `AGENTS.md`.
+
+User arguments: {{args}}
+"""
