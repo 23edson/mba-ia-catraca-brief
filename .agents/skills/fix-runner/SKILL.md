@@ -12,7 +12,7 @@ Perform a minimal, targeted corrective pass on the current branch. Honor **RTK**
 - **Mode B (Merge Conflicts)**: input specifies `feature` and either `pr=<ref>` or `conflicted-files=<paths>`.
 
 ## Rules (Inviolable)
-- **Read-only on specs & history**: NEVER modify `contract.md`, `spec.md`, `plan.md`, or any existing `eval-report-*.md`.
+- **Read-only on specs & history**: NEVER modify `contract.md`, `spec.md`, `plan.md`, or any existing `evals/eval-*.md` report.
 - **Single-feature scope**: only edit production code, tests, seeds, fixtures, or configs required to fix the targeted items/conflicts.
 - **No branch switching / no push / no PR creation**: produce 0 or 1 commit on the current branch only.
 

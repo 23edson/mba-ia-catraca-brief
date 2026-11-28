@@ -1,8 +1,12 @@
-description = "Independently evaluate a feature against its contract.md (MUST run in a fresh/isolated session)."
+description = "Independently evaluate a feature against its contract.md (MUST run in a fresh/isolated session on a clean commit)."
 prompt = """
 Load and follow the `evaluator` skill (`.agents/skills/evaluator/SKILL.md`) and its references.
-CRITICAL: Only run this in a clean, independent context separate from the implementer.
-Ensure the generated `eval-report-<ISO-ts>.md` includes Date, Evaluated Commit SHA (`git rev-parse HEAD`), Tool, Model, and per-item Verdict + Evidence. Never edit prior reports.
+CRITICAL:
+- Only run this in a clean, independent empty context separate from the implementer.
+- Do NOT read `plan.md` or implementer notes/history — use only `docs/PRD.md`, `contract.md`, `AGENTS.md`, and the repo.
+- Require a clean `git status` before running and write to `docs/F<ID>-<slug>/evals/eval-<ISO-ts>-<sha7>.md`.
+- Every report MUST include Date, Evaluated Commit SHA (`git rev-parse HEAD`), Tool, Model, and real executed Evidence per item (any item without executed evidence is automatically FAIL).
+- Never edit prior reports; commit the new report in its own separate commit.
 Honor RTK rules from `AGENTS.md`.
 
 User arguments: {{args}}
