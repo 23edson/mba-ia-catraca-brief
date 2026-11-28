@@ -31,7 +31,7 @@ Spawn a fresh isolated agent to run `implement-feature` on `<feature-folder>`.
 
 ### Step 4: Verification Loop (Cycle 0..N)
 1. **Clean-commit precondition**: ensure all implementation/fix changes are committed and `git status --porcelain` is empty so `evaluator` evaluates a real `HEAD` commit SHA.
-2. **Spawn fresh isolated `evaluator`** (completely empty context — pass ONLY `docs/PRD.md`, `<feature-folder>/contract.md`, `AGENTS.md`, and the repo/worktree path; NEVER pass `plan.md`, implementer history, or implementer notes).
+2. **Spawn fresh isolated `evaluator`** (completely empty context — pass ONLY `docs/PRD.md`, `<feature-folder>/contract.md`, `AGENTS.md`, and the repo/worktree path; explicitly instruct it NOT to read `plan.md`, implementer history, or implementer notes, and to record that in the report's `**Isolation:**` header).
    - Require structured summary + path to `<feature-folder>/evals/eval-<ISO-ts>-<sha7>.md`.
    - Commit the new report (`evals/eval-<ISO-ts>-<sha7>.md`, any `evals/screenshots-*`, and `docs/prd_progress.json`) **in its own dedicated commit** immediately after evaluation, and **NEVER edit or amend that report commit again**.
 3. **Decide**:

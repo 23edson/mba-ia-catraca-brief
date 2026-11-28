@@ -15,6 +15,7 @@ Pinned structure for `<feature-folder>/evals/eval-<ISO-timestamp>-<sha7>.md`.
 **Branch:** `<git-branch>`
 **Tool:** `<e.g. Gemini CLI 0.66.0 (headless) / Antigravity (isolated subagent)>`
 **Model:** `<exact model name>`
+**Isolation:** `<fresh empty context; plan.md and implementer history NOT read; clean env via up>`
 **Status:** `clean | fail | fail (gate <name>) | pending | aborted at step <N> | aborted at item <ID>: <reason>`
 **Items:** `<P>` PASS · `<F>` FAIL · `<B>` BLOCKED · `<M>` MANUAL · `<S>` SKIPPED (out of `<total>`)
 **ACs:** `<V>` ✓ verified · `<X>` ✗ failed · `<U>` ⊘ undetermined (out of `<total>`)

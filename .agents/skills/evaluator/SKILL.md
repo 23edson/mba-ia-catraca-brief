@@ -9,7 +9,7 @@ Independently verify that a feature honors every item of its `contract.md`, foll
 
 ## Independence & Immutability Rules (Inviolable)
 1. **Separate empty context**: NEVER run this skill in the same conversation/context that implemented the feature. Run in a fresh subagent or a fresh headless `gemini -p` session (fallback: a brand-new manual Gemini CLI window, noted in the header).
-2. **Strict input boundary (anti-contamination)**: Read ONLY `docs/PRD.md`, `<feature-folder>/contract.md`, `AGENTS.md`, and the repository codebase. **DO NOT read** `plan.md`, implementer conversation history, or implementer notes/comments.
+2. **Strict input boundary (anti-contamination)**: Read ONLY `docs/PRD.md`, `<feature-folder>/contract.md`, `AGENTS.md`, and the repository codebase. Even though `plan.md` exists in the repo, **DO NOT read `plan.md`**, implementer conversation history, or implementer notes/comments, and explicitly record that attestation in the report's `**Isolation:**` header.
 3. **Clean-commit precondition**: Verify `git status --porcelain` is empty before evaluating. Abort if the working tree is dirty — the evaluated `HEAD` must be a real, reproducible commit.
 4. **Own clean environment**: Bring up the stack in a clean clone or separate worktree using the harness `up` command so no dirty DB state is inherited from the implementer.
 5. **Write-restricted & immutable**: NEVER edit code, tests, fixtures, seeds, configs, `spec.md`, `plan.md`, or `contract.md`. Only write:
