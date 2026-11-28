@@ -25,9 +25,9 @@ Defina variáveis de ambiente distintas por worktree para evitar colisão de por
 - `DATABASE_URL` (padrão: `postgres://catraca:catraca@127.0.0.1:${DB_PORT}/catraca`)
 
 ### Credenciais Demo da Seed Idempotente (definidas em F01)
-- **Organizador A**: `orga@demo.catraca` (senha demo documentada no `README.md` / seed F01)
-- **Organizador B**: `orgb@demo.catraca`
-- **Participante da seed**: `participante@demo.catraca`
+- **Organizador A**: `orga@demo.catraca` / senha `catraca123`
+- **Organizador B**: `orgb@demo.catraca` / senha `catraca123`
+- **Participante da seed**: `participante@demo.catraca` / senha `catraca123`
 - **Chave de Parceiro (`X-Api-Key`)**: `demo-catraca-partner-key`
 
 ### Prefixos Reservados de Steps E2E (`scripts/e2e/steps/NN-*.sh`)

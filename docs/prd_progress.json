@@ -21,13 +21,13 @@
       "priority": 1,
       "wave": 1,
       "dependencies": ["F00"],
-      "status": "pending",
+      "status": "done",
       "cycles": 0,
       "failure_reason": null,
-      "report_path": null,
-      "started_at": null,
-      "updated_at": "2026-11-28T20:35:00Z",
-      "completed_at": null
+      "report_path": "docs/F01-auth-sessoes-seed/evals/eval-2026-11-28T23-19-48Z-bad3aba.md",
+      "started_at": "2026-11-28T22:32:00Z",
+      "updated_at": "2026-11-28T23:26:15Z",
+      "completed_at": "2026-11-28T23:26:15Z"
     },
     "F02": {
       "name": "Gestão de Eventos e Vitrine Pública",
