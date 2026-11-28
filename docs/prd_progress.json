@@ -8,13 +8,13 @@
       "priority": 1,
       "wave": 0,
       "dependencies": [],
-      "status": "implemented",
+      "status": "done",
       "cycles": 0,
       "failure_reason": null,
-      "report_path": null,
+      "report_path": "docs/F00-harness-fundacao/evals/eval-2026-11-28T22-04-04Z-063f0ce.md",
       "started_at": "2026-11-28T21:28:00Z",
-      "updated_at": "2026-11-28T22:01:00Z",
-      "completed_at": null
+      "updated_at": "2026-11-28T22:11:47Z",
+      "completed_at": "2026-11-28T22:11:47Z"
     },
     "F01": {
       "name": "Autenticação, Sessões, Seed e Controle de Acesso",
