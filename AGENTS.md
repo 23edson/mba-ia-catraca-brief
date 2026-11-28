@@ -10,11 +10,38 @@ Porta de entrada para agentes de código neste repositório (`GEMINI.md` aponta 
   - [ADR-003](docs/decisions/ADR-003-camada-http-postgres-sessao-e-fronteira-web-api-r13.md) (**Aceito**): Monorepo npm workspaces com Fastify + Zod + `pg` (SQL/migrations diretas), sessões `HttpOnly` no Postgres (`crypto.scrypt` + hash do token), porta única (`$WEB == $API`), plugins de auth isolados (`onRequest` para `X-Api-Key` + `preHandler` Zod) e `buildApp({ pool })`.
   - [ADR-004](docs/decisions/ADR-004-isolamento-do-avaliador-e-imutabilidade-dos-relatorios.md) (**Aceito**): Avaliador isolado (contexto vazio, sem `plan.md`/histórico, ambiente próprio via `up`), relatórios em `docs/F<ID>-<slug>/evals/eval-<ISO-ts>-<sha7>.md` commitados separadamente contra commit limpo, evidência executada obrigatória e checagens mecânicas nos gates (1 commit/relatório, SHA válido, 4 metadados, cobertura de IDs e veredito `clean`).
 
-## Harness (Ambiente e Gates)
-> Comandos a serem preenchidos na inicialização do scaffold do produto (Wave 1 / harness mínimo):
-- **Subir ambiente (clone limpo + seed idempotente)**: *(a definir no scaffold, ex.: `./scripts/up.sh`)*
-- **Derrubar ambiente (portas + containers)**: *(a definir no scaffold, ex.: `./scripts/down.sh`)*
-- **Rodar gates e testes automatizados**: *(a definir no scaffold, ex.: `./scripts/gates.sh`)*
+## Harness (Ambiente, Gates e E2E)
+- **Subir ambiente (clone limpo + migrations + seed idempotente + porta única `$WEB == $API`)**: `./scripts/up.sh`
+- **Derrubar ambiente (somente processo e containers do `COMPOSE_PROJECT_NAME` atual; idempotente)**: `./scripts/down.sh`
+- **Rodar gates e testes automatizados (sobe/derruba Postgres se parado; usa banco isolado `catraca_test`)**: `./scripts/gates.sh`
+- **Rodar regressão E2E contínua (modo padrão do gateway, sem override de atraso)**: `./scripts/e2e-evaluator-flow.sh`
+- **Verificador mecânico dos ADRs (executável em diretórios/repos isolados)**: `node scripts/check-guards.mjs --root <dir> --check <adr001|adr002|adr004|all>`
+
+### Isolamento entre Worktrees / Stacks Paralelas
+Defina variáveis de ambiente distintas por worktree para evitar colisão de porta ou container:
+- `COMPOSE_PROJECT_NAME` (padrão: `catraca`, ex.: `catraca_f04`, `catraca_f05`)
+- `PORT` (padrão: `3000`, porta única `$WEB == $API`)
+- `DB_PORT` (padrão: `54329` — evita colisão com Postgres local na `5432`)
+- `DATABASE_URL` (padrão: `postgres://catraca:catraca@127.0.0.1:${DB_PORT}/catraca`)
+
+### Credenciais Demo da Seed Idempotente (definidas em F01)
+- **Organizador A**: `orga@demo.catraca` (senha demo documentada no `README.md` / seed F01)
+- **Organizador B**: `orgb@demo.catraca`
+- **Participante da seed**: `participante@demo.catraca`
+- **Chave de Parceiro (`X-Api-Key`)**: `demo-catraca-partner-key`
+
+### Prefixos Reservados de Steps E2E (`scripts/e2e/steps/NN-*.sh`)
+Cada feature adiciona apenas arquivos com seu prefixo reservado (nunca edita arquivos de outra feature), garantindo zero conflito na Wave 4 paralela:
+- `00-*.sh` → `F00` (Harness/Health)
+- `10-*.sh` → `F01` (Auth/Seed/RBAC)
+- `20-*.sh` → `F02` (Eventos/Vitrine)
+- `30-*.sh` → `F03` (Compra/Gateway/Concorrência)
+- `40-*.sh` → `F04` (API de Parceiros)
+- `50-*.sh` → `F05` (Cancelamento/Estorno)
+- `60-*.sh` → `F06` (Check-in/Painel)
+
+### Regra de Conflito em Waves Paralelas (`docs/prd_progress.json`)
+- Conflitos em `docs/prd_progress.json` entre branches paralelas (ex.: Wave 4 `F04 ∥ F05`) são esperados e resolvidos no segundo merge da wave preservando integralmente a entrada de ambas as features.
 
 ## Regras de Desenvolvimento (RTK + Ponytail + Context7)
 1. **RTK (Rust Token Killer)**: em comandos de terminal/git, use `rtk` como primeira escolha quando houver equivalente (`rtk git status`, `rtk ls`, `rtk grep`). Só use o comando bruto se o RTK não suportar a operação.
@@ -27,6 +54,7 @@ Porta de entrada para agentes de código neste repositório (`GEMINI.md` aponta 
 - **PRD**: `docs/PRD.md`
 - **Estado do projeto**: `docs/prd_progress.json`
 - **Features (spec, plano, contrato e relatórios)**: `docs/F<ID>-<slug>/{spec.md, plan.md, contract.md, evals/eval-<ISO-ts>-<sha7>.md}`
+- **Template canônico de relatório de avaliação**: `docs/_templates/eval-report.md`
 - **Skills SDD/Harness**: `.agents/skills/{decision-research,prd-writer,spec-writer,implement-feature,evaluator,fix-runner,implement-and-evaluate}/`
 - **Comandos Gemini CLI**: `.gemini/commands/{decision,prd,spec,implement,evaluate,fix,orchestrate}.toml`
 - **Configuração Gemini CLI**: `.gemini/settings.json`

@@ -61,10 +61,9 @@ Stop services/processes started for evaluation cleanly using the harness `down` 
 
 ### Step 7: Write Immutable Report & Update Progress
 1. Project Coverage Manifest ACs: `✓ verified` (all covering items `PASS`), `✗ failed` (any covering item `FAIL`), `⊘ undetermined` (otherwise).
-2. Compute run status: `clean` | `fail` | `fail (gate <name>)` | `pending` | `aborted at step <N>`.
-3. Create `<feature-folder>/evals/` if needed and write `<feature-folder>/evals/eval-<run_id>-<sha7>.md` following `references/report-template.md` verbatim.
+2. Compute overall verdict: `clean` (100% of contract items are `PASS` and all quality gates passed) or `failed` (any gate failure, `FAIL`, or `BLOCKED` item).
+3. Create `<feature-folder>/evals/` if needed and write `<feature-folder>/evals/eval-<run_id>-<sha7>.md` following **`docs/_templates/eval-report.md`** verbatim (literal header lines `**Date:**`, `**Commit:**`, `**Tool:**`, `**Model:**`, `**Isolation:**`, `**Overall:** clean|failed`, and per-item verdict headings `### <ITEM-ID> — PASS|FAIL|BLOCKED` verified mechanically by `scripts/check-guards.mjs`).
 4. Update `docs/prd_progress.json` atomically (this feature's entry ONLY):
    - `clean` → `status: "done"`, `completed_at: now`, `report_path: "<feature-folder>/evals/eval-<run_id>-<sha7>.md"`, `failure_reason: null`, `updated_at: now`.
-   - `fail` / `fail (gate ...)` / `aborted` → `status: "fail"`, `report_path: "<feature-folder>/evals/eval-<run_id>-<sha7>.md"`, `failure_reason: "<≤200 chars>"`, `updated_at: now`.
-   - `pending` → keep `status`, set `report_path: "<feature-folder>/evals/eval-<run_id>-<sha7>.md"`, `updated_at: now`.
-5. Return a compact chat summary with status, counts, any FAIL/BLOCKED details, and the report path (reminding that the report must be committed in its own separate commit).
+   - `failed` → `status: "fail"`, `report_path: "<feature-folder>/evals/eval-<run_id>-<sha7>.md"`, `failure_reason: "<≤200 chars>"`, `updated_at: now`.
+5. Return a compact chat summary with overall verdict, counts, any FAIL/BLOCKED details, and the report path (reminding that the report must be committed in its own separate commit).
