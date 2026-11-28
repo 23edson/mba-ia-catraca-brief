@@ -1,0 +1,10 @@
+node_modules/
+.env
+.env.*
+dist/
+apps/*/dist/
+worktrees/
+.runtime/
+*.pid
+*.log
+coverage/
