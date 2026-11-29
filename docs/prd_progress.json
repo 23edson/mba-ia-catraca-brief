@@ -38,13 +38,13 @@
       "dependencies": [
         "F01"
       ],
-      "status": "implemented",
+      "status": "done",
       "cycles": 0,
       "failure_reason": null,
-      "report_path": null,
+      "report_path": "docs/F02-gestao-eventos-vitrine/evals/eval-2026-11-29T00-28-36Z-2f7b300.md",
       "started_at": "2026-11-29T00:05:43Z",
-      "updated_at": "2026-11-29T00:26:13Z",
-      "completed_at": null
+      "updated_at": "2026-11-29T00:38:18Z",
+      "completed_at": "2026-11-29T00:38:18Z"
     },
     "F03": {
       "name": "Núcleo de Compra, Gateway Simulado, Concorrência e Meus Ingressos",
