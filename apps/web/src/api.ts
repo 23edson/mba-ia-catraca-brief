@@ -113,3 +113,65 @@ export async function logoutUser(): Promise<void> {
     { notifyOn401: false },
   );
 }
+
+export type EventStatus = "draft" | "published" | "cancelled";
+
+export interface OrganizerEvent {
+  id: string;
+  name: string;
+  startsAt: string;
+  location: string;
+  capacity: number;
+  priceCents: number;
+  status: EventStatus;
+  cancelledAt: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface PublicEvent {
+  id: string;
+  name: string;
+  startsAt: string;
+  location: string;
+  priceCents: number;
+}
+
+export interface NewEventInput {
+  name: string;
+  startsAt: string;
+  location: string;
+  capacity: number;
+  priceCents: number;
+}
+
+const json = (method: string, body?: unknown): RequestInit => ({
+  method,
+  ...(body === undefined ? {} : { body: JSON.stringify(body) }),
+});
+
+export const listEvents = () =>
+  apiRequest<{ events: PublicEvent[] }>("/api/events").then((r) => r.events);
+export const listOrganizerEvents = () =>
+  apiRequest<{ events: OrganizerEvent[] }>("/api/organizer/events").then(
+    (r) => r.events,
+  );
+export const createEvent = (input: NewEventInput) =>
+  apiRequest<OrganizerEvent>("/api/organizer/events", json("POST", input));
+export const getOrganizerEvent = (id: string) =>
+  apiRequest<OrganizerEvent>(`/api/organizer/events/${encodeURIComponent(id)}`);
+export const patchEvent = (
+  id: string,
+  input: Partial<
+    Pick<NewEventInput, "name" | "startsAt" | "location" | "priceCents">
+  >,
+) =>
+  apiRequest<OrganizerEvent>(
+    `/api/organizer/events/${encodeURIComponent(id)}`,
+    json("PATCH", input),
+  );
+export const publishEvent = (id: string) =>
+  apiRequest<OrganizerEvent>(
+    `/api/organizer/events/${encodeURIComponent(id)}/publish`,
+    json("POST"),
+  );
