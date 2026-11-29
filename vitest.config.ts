@@ -9,7 +9,7 @@ export default defineConfig({
   },
   test: {
     environment: "node",
-    include: ["apps/api/src/**/*.test.ts", "scripts/**/*.test.ts"],
+    include: ["apps/api/src/**/*.test.ts", "apps/web/src/**/*.test.ts", "scripts/**/*.test.ts"],
     fileParallelism: false,
   },
 });

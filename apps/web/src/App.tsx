@@ -5,9 +5,12 @@ import {
   logoutUser,
   setUnauthorizedHandler,
 } from "./api";
+import { EventManagePage } from "./pages/EventManagePage";
 import { LoginPage } from "./pages/LoginPage";
+import { OrganizerEventsPage } from "./pages/OrganizerEventsPage";
 import { type AuthStatus, OrganizerGuard } from "./pages/OrganizerGuard";
 import { RegisterPage } from "./pages/RegisterPage";
+import { StorefrontPage } from "./pages/StorefrontPage";
 import { navigate, onNavigate, usePathname } from "./router";
 
 export function App() {
@@ -63,6 +66,8 @@ export function App() {
   const isOrganizerRoute =
     pathname === "/organizador" || pathname.startsWith("/organizador/");
 
+  const manageId = /^\/organizador\/eventos\/([^/]+)\/?$/.exec(pathname)?.[1];
+
   const renderMain = () => {
     if (pathname === "/entrar") {
       return <LoginPage onSuccess={handleAuthSuccess} />;
@@ -96,19 +101,11 @@ export function App() {
     if (isOrganizerRoute) {
       return (
         <OrganizerGuard status={status} user={user}>
-          <section>
-            <h1>Área do organizador</h1>
-            <p>Bem-vindo, {user?.name}.</p>
-          </section>
+          {manageId ? <EventManagePage id={manageId} /> : <OrganizerEventsPage />}
         </OrganizerGuard>
       );
     }
-    return (
-      <section>
-        <h1>Vitrine</h1>
-        <p>Plataforma de ingressos para eventos.</p>
-      </section>
-    );
+    return <StorefrontPage />;
   };
 
   return (
