@@ -20,7 +20,9 @@
       "name": "Autenticação, Sessões, Seed e Controle de Acesso",
       "priority": 1,
       "wave": 1,
-      "dependencies": ["F00"],
+      "dependencies": [
+        "F00"
+      ],
       "status": "done",
       "cycles": 0,
       "failure_reason": null,
@@ -33,20 +35,25 @@
       "name": "Gestão de Eventos e Vitrine Pública",
       "priority": 1,
       "wave": 2,
-      "dependencies": ["F01"],
-      "status": "pending",
+      "dependencies": [
+        "F01"
+      ],
+      "status": "implemented",
       "cycles": 0,
       "failure_reason": null,
       "report_path": null,
-      "started_at": null,
-      "updated_at": "2026-11-28T20:35:00Z",
+      "started_at": "2026-11-29T00:05:43Z",
+      "updated_at": "2026-11-29T00:10:43Z",
       "completed_at": null
     },
     "F03": {
       "name": "Núcleo de Compra, Gateway Simulado, Concorrência e Meus Ingressos",
       "priority": 1,
       "wave": 3,
-      "dependencies": ["F01", "F02"],
+      "dependencies": [
+        "F01",
+        "F02"
+      ],
       "status": "pending",
       "cycles": 0,
       "failure_reason": null,
@@ -59,7 +66,11 @@
       "name": "API de Parceiros (Contrato Fixo)",
       "priority": 1,
       "wave": 4,
-      "dependencies": ["F01", "F02", "F03"],
+      "dependencies": [
+        "F01",
+        "F02",
+        "F03"
+      ],
       "status": "pending",
       "cycles": 0,
       "failure_reason": null,
@@ -72,7 +83,10 @@
       "name": "Cancelamento de Eventos e Estorno Assíncrono",
       "priority": 1,
       "wave": 4,
-      "dependencies": ["F02", "F03"],
+      "dependencies": [
+        "F02",
+        "F03"
+      ],
       "status": "pending",
       "cycles": 0,
       "failure_reason": null,
@@ -85,7 +99,12 @@
       "name": "Check-in e Painel do Organizador",
       "priority": 1,
       "wave": 5,
-      "dependencies": ["F02", "F03", "F04", "F05"],
+      "dependencies": [
+        "F02",
+        "F03",
+        "F04",
+        "F05"
+      ],
       "status": "pending",
       "cycles": 0,
       "failure_reason": null,
