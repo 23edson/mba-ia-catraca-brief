@@ -7,7 +7,7 @@ import {
 } from "../api";
 import { localInputToIso } from "../lib/datetime";
 import { parseBrlToCents } from "../lib/money";
-import { navigate, onNavigate } from "../router";
+import { onNavigate } from "../router";
 
 export const STATUS_LABEL = {
   draft: "Rascunho",
@@ -52,7 +52,12 @@ export function OrganizerEventsPage() {
         capacity: cap,
         priceCents,
       });
-      navigate(`/organizador/eventos/${created.id}`);
+      setEvents((prev) => [created, ...(prev ?? [])]);
+      setName("");
+      setStartsAt("");
+      setLocation("");
+      setCapacity("");
+      setPrice("");
     } catch (err) {
       setMessage(
         err instanceof ApiError

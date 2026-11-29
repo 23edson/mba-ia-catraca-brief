@@ -12,6 +12,6 @@ describe("money", () => {
       expect(parseBrlToCents(v)).toBeNull();
   });
   it("formats cents", () => {
-    expect(formatBrl(4990).replace(/\u00a0/g, " ")).toBe("R$ 49,90");
+    expect(formatBrl(4990)).toBe("R$ 49,90");
   });
 });

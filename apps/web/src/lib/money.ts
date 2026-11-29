@@ -14,5 +14,5 @@ const brl = new Intl.NumberFormat("pt-BR", {
 });
 
 export function formatBrl(cents: number): string {
-  return brl.format(cents / 100);
+  return brl.format(cents / 100).replace(/\u00a0/g, " ");
 }
