@@ -8,3 +8,5 @@ worktrees/
 *.pid
 *.log
 coverage/
+.orchestrate.lock
+orchestration-*.md
