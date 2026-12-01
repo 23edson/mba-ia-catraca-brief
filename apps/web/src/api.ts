@@ -135,6 +135,35 @@ export interface PublicEvent {
   startsAt: string;
   location: string;
   priceCents: number;
+  availableSeats: number;
+}
+
+export type TicketStatus =
+  | "pending"
+  | "confirmed"
+  | "declined"
+  | "cancelled"
+  | "refunded";
+
+export interface PurchaseResponse {
+  ticketId: string;
+  code: string;
+  eventId: string;
+  priceCents: number;
+  status: "pending";
+  createdAt: string;
+}
+
+export interface ParticipantTicket {
+  ticketId: string;
+  code: string;
+  eventId: string;
+  eventName: string;
+  eventStartsAt: string;
+  eventLocation: string;
+  priceCents: number;
+  status: TicketStatus;
+  createdAt: string;
 }
 
 export interface NewEventInput {
@@ -152,6 +181,15 @@ const json = (method: string, body?: unknown): RequestInit => ({
 
 export const listEvents = () =>
   apiRequest<{ events: PublicEvent[] }>("/api/events").then((r) => r.events);
+export const purchaseTicket = (eventId: string, cardNumber: string) =>
+  apiRequest<PurchaseResponse>(
+    `/api/events/${encodeURIComponent(eventId)}/purchases`,
+    json("POST", { cardNumber }),
+  );
+export const listMyTickets = () =>
+  apiRequest<{ tickets: ParticipantTicket[] }>("/api/me/tickets").then(
+    (r) => r.tickets,
+  );
 export const listOrganizerEvents = () =>
   apiRequest<{ events: OrganizerEvent[] }>("/api/organizer/events").then(
     (r) => r.events,
@@ -160,12 +198,7 @@ export const createEvent = (input: NewEventInput) =>
   apiRequest<OrganizerEvent>("/api/organizer/events", json("POST", input));
 export const getOrganizerEvent = (id: string) =>
   apiRequest<OrganizerEvent>(`/api/organizer/events/${encodeURIComponent(id)}`);
-export const patchEvent = (
-  id: string,
-  input: Partial<
-    Pick<NewEventInput, "name" | "startsAt" | "location" | "priceCents">
-  >,
-) =>
+export const patchEvent = (id: string, input: Partial<NewEventInput>) =>
   apiRequest<OrganizerEvent>(
     `/api/organizer/events/${encodeURIComponent(id)}`,
     json("PATCH", input),
