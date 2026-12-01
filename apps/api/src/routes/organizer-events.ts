@@ -8,6 +8,7 @@ import {
   findOwnedEventOr404,
   toEventJson,
 } from "../domain/events/owned-event.js";
+import { updateCapacity } from "../domain/tickets/index.js";
 import { registerOrganizerScope } from "../plugins/session-auth.js";
 
 const futureIso = z
@@ -43,12 +44,12 @@ export const createSchema = z.object({
   priceCents,
 });
 
-// F03 adds capacity here (delegates to updateCapacity)
 export const patchSchema = z
   .object({
     name: name.optional(),
     startsAt: futureIso.optional(),
     location: location.optional(),
+    capacity: capacity.optional(),
     priceCents: priceCents.optional(),
   })
   .refine((v) => Object.values(v).some((x) => x !== undefined), "Informe ao menos um campo para alterar.");
@@ -56,6 +57,11 @@ export const patchSchema = z
 const CANCELLED = {
   error: "event_cancelled",
   message: "Evento cancelado não pode ser alterado.",
+} as const;
+
+const CAPACITY_BELOW_OCCUPIED = {
+  error: "capacity_below_occupied",
+  message: "A lotação não pode ser menor que as vagas ocupadas.",
 } as const;
 
 function invalid(reply: FastifyReply, message: string) {
@@ -113,6 +119,25 @@ export default async function organizerEventsRoutes(app: FastifyInstance): Promi
       const parsed = patchSchema.safeParse(request.body);
       if (!parsed.success) return invalid(reply, parsed.error.issues[0]?.message ?? "Dados inválidos.");
       const d = parsed.data;
+
+      if (d.capacity !== undefined) {
+        const res = await updateCapacity(scope.db, {
+          eventId: request.params.id,
+          organizerId: request.user?.id ?? "",
+          capacity: d.capacity,
+          patch: {
+            name: d.name,
+            startsAt: d.startsAt,
+            location: d.location,
+            priceCents: d.priceCents,
+          },
+        });
+        if (res.ok) return toEventJson(res.event);
+        if (res.reason === "not_found") return reply.code(404).send(EVENT_NOT_FOUND);
+        if (res.reason === "event_cancelled") return reply.code(409).send(CANCELLED);
+        if (res.reason === "stale_start") return invalid(reply, "A data de início deve ser futura.");
+        return reply.code(409).send(CAPACITY_BELOW_OCCUPIED);
+      }
 
       const params: unknown[] = [request.params.id, request.user?.id];
       const sets: string[] = [];

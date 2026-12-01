@@ -119,7 +119,14 @@ describe("routes/organizer-events", () => {
     expect(first.json().status).toBe("published");
     const pub = (await call("GET", "/api/events")).json().events;
     expect(pub).toEqual([
-      { id: e1.id, name: e1.name, startsAt: e1.startsAt, location: e1.location, priceCents: e1.priceCents },
+      {
+        id: e1.id,
+        name: e1.name,
+        startsAt: e1.startsAt,
+        location: e1.location,
+        priceCents: e1.priceCents,
+        availableSeats: 50,
+      },
     ]);
     const second = await call("POST", `/api/organizer/events/${e1.id}/publish`, a);
     expect(second.statusCode).toBe(200);
@@ -141,7 +148,7 @@ describe("routes/organizer-events", () => {
     expect((await row(e1.id)).status).toBe("cancelled");
   });
 
-  it("edit updates name/startsAt/location/price and strips capacity", async () => {
+  it("edit updates name/startsAt/location/price and capacity", async () => {
     const e1 = await create();
     await call("POST", `/api/organizer/events/${e1.id}/publish`, a);
     const startsAt = isoInDays(14);
@@ -153,9 +160,16 @@ describe("routes/organizer-events", () => {
       capacity: 999,
     });
     expect(res.statusCode).toBe(200);
-    expect(res.json()).toMatchObject({ name: "Show E1 v2", startsAt, location: "Novo local", priceCents: 5990, capacity: 50 });
+    expect(res.json()).toMatchObject({
+      name: "Show E1 v2",
+      startsAt,
+      location: "Novo local",
+      priceCents: 5990,
+      capacity: 999,
+    });
     const pub = (await call("GET", "/api/events")).json().events[0];
     expect(pub.priceCents).toBe(5990);
+    expect(pub.availableSeats).toBe(999);
     expect((await call("GET", `/api/organizer/events/${e1.id}`, a)).json().priceCents).toBe(5990);
   });
 
@@ -164,10 +178,14 @@ describe("routes/organizer-events", () => {
     ["price 0", { priceCents: 0 }],
     ["price -1", { priceCents: -1 }],
     ["price 1.5", { priceCents: 1.5 }],
+    ["capacity 0", { capacity: 0 }],
+    ["capacity -2", { capacity: -2 }],
+    ["capacity 2.5", { capacity: 2.5 }],
+    ["capacity string", { capacity: "3" }],
+    ["capacity 1e7", { capacity: 10_000_000 }],
     ["blank name", { name: "  " }],
     ["empty location", { location: "" }],
     ["empty body", {}],
-    ["only capacity", { capacity: 5 }],
   ])("rejects invalid edit: %s", async (_l, payload) => {
     const e1 = await create();
     const before = await row(e1.id);
@@ -175,6 +193,70 @@ describe("routes/organizer-events", () => {
     expect(res.statusCode).toBe(422);
     expect(res.json().error).toBe("invalid_request");
     expect(await row(e1.id)).toEqual(before);
+  });
+
+  it("enforces capacity >= occupied atomically and preserves historical ticket price snapshots", async () => {
+    const e1 = await create(a, { capacity: 4, priceCents: 10_000 });
+    await call("POST", `/api/organizer/events/${e1.id}/publish`, a);
+    const pCookie = await loginCookie(app, PARTICIPANT);
+
+    const t1Res = await call("POST", `/api/events/${e1.id}/purchases`, pCookie, {
+      cardNumber: "4000000000000001",
+    });
+    expect(t1Res.statusCode).toBe(202);
+    const t1Id = t1Res.json().ticketId as string;
+    await pool.query("UPDATE tickets SET status = 'confirmed' WHERE id = $1", [t1Id]);
+
+    const tPendingRes = await call("POST", `/api/events/${e1.id}/purchases`, pCookie, {
+      cardNumber: "4000000000000003",
+    });
+    expect(tPendingRes.statusCode).toBe(202);
+
+    await pool.query(
+      `INSERT INTO tickets (id, event_id, user_id, buyer_email, code, price_cents, status)
+       VALUES ('tkt_dec', $1, 'usr_participant', $2, 'DECL0001', 10000, 'declined')`,
+      [e1.id, PARTICIPANT],
+    );
+
+    // Reducing capacity below 2 occupied must return 409 AND roll back priceCents atomically.
+    const tooLow = await call("PATCH", `/api/organizer/events/${e1.id}`, a, {
+      capacity: 1,
+      priceCents: 15_000,
+    });
+    expect(tooLow.statusCode).toBe(409);
+    expect(tooLow.json().error).toBe("capacity_below_occupied");
+    const afterReject = await row(e1.id);
+    expect(afterReject.capacity).toBe(4);
+    expect(afterReject.price_cents).toBe(10_000);
+
+    // Reducing to exactly occupied (2) succeeds (declined ticket ignored).
+    const exact = await call("PATCH", `/api/organizer/events/${e1.id}`, a, { capacity: 2 });
+    expect(exact.statusCode).toBe(200);
+    expect(exact.json().capacity).toBe(2);
+    expect((await call("GET", "/api/events")).json().events[0].availableSeats).toBe(0);
+
+    // Increasing capacity and price applies new price only to future purchases.
+    const raised = await call("PATCH", `/api/organizer/events/${e1.id}`, a, {
+      capacity: 5,
+      priceCents: 15_000,
+    });
+    expect(raised.statusCode).toBe(200);
+    expect(raised.json()).toMatchObject({ capacity: 5, priceCents: 15_000 });
+    expect((await call("GET", "/api/events")).json().events[0].availableSeats).toBe(3);
+
+    const t2Res = await call("POST", `/api/events/${e1.id}/purchases`, pCookie, {
+      cardNumber: "4000000000000001",
+    });
+    expect(t2Res.statusCode).toBe(202);
+    expect(t2Res.json().priceCents).toBe(15_000);
+
+    const myTickets = (await call("GET", "/api/me/tickets", pCookie)).json().tickets as Array<{
+      ticketId: string;
+      priceCents: number;
+    }>;
+    const byId = new Map(myTickets.map((t) => [t.ticketId, t.priceCents]));
+    expect(byId.get(t1Id)).toBe(10_000);
+    expect(byId.get(t2Res.json().ticketId)).toBe(15_000);
   });
 
   it("cancelled event is rejected by edit (409)", async () => {
