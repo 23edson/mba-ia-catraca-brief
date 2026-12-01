@@ -9,6 +9,7 @@ import Fastify, {
 } from "fastify";
 import type pg from "pg";
 import { loadConfig } from "./config.js";
+import { startPaymentPoller } from "./domain/tickets/payment-poller.js";
 
 const currentDir = path.dirname(fileURLToPath(import.meta.url));
 
@@ -23,6 +24,8 @@ export interface BuildAppOptions {
   webDistPath?: string;
   routesDir?: string;
   logger?: boolean;
+  startPoller?: boolean;
+  pollerPollMs?: number;
 }
 
 function isRouteModule(filename: string): boolean {
@@ -79,6 +82,17 @@ export async function buildApp(
     }
     return reply.code(404).send({ error: "not_found" });
   });
+
+  if (options.startPoller) {
+    const poller = startPaymentPoller({
+      pool: options.pool,
+      pollMs: options.pollerPollMs,
+      logger: app.log,
+    });
+    app.addHook("onClose", async () => {
+      await poller.stop();
+    });
+  }
 
   return app;
 }
