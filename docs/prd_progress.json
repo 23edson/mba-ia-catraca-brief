@@ -54,13 +54,13 @@
         "F01",
         "F02"
       ],
-      "status": "implemented",
+      "status": "done",
       "cycles": 0,
       "failure_reason": null,
-      "report_path": null,
+      "report_path": "docs/F03-compra-gateway-concorrencia/evals/eval-2026-12-02T00-05-00Z-34d4e7c.md",
       "started_at": "2026-12-01T22:53:24Z",
-      "updated_at": "2026-12-01T23:38:39Z",
-      "completed_at": null
+      "updated_at": "2026-12-02T00:05:30Z",
+      "completed_at": "2026-12-02T00:05:30Z"
     },
     "F04": {
       "name": "API de Parceiros (Contrato Fixo)",
