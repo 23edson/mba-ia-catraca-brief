@@ -18,6 +18,7 @@ export function EventManagePage({ id }: { id: string }) {
   const [name, setName] = useState("");
   const [startsAt, setStartsAt] = useState("");
   const [location, setLocation] = useState("");
+  const [capacity, setCapacity] = useState("");
   const [price, setPrice] = useState("");
   const [message, setMessage] = useState<string | null>(null);
 
@@ -26,6 +27,7 @@ export function EventManagePage({ id }: { id: string }) {
     setName(ev.name);
     setStartsAt(isoToLocalInput(ev.startsAt));
     setLocation(ev.location);
+    setCapacity(String(ev.capacity));
     setPrice(centsToInput(ev.priceCents));
   };
 
@@ -59,8 +61,15 @@ export function EventManagePage({ id }: { id: string }) {
     const priceCents = parseBrlToCents(price);
     if (priceCents === null)
       return setMessage("Informe um preço válido maior que zero (ex.: 49,90).");
+    const cap = capacity.trim() === "" ? Number.NaN : Number(capacity);
     void run(() =>
-      patchEvent(id, { name, startsAt: iso, location, priceCents }),
+      patchEvent(id, {
+        name,
+        startsAt: iso,
+        location,
+        capacity: cap,
+        priceCents,
+      }),
     );
   };
 
@@ -102,6 +111,16 @@ export function EventManagePage({ id }: { id: string }) {
             value={location}
             disabled={locked}
             onChange={(e) => setLocation(e.target.value)}
+          />
+        </div>
+        <div>
+          <label htmlFor="m-capacity">Lotação</label>
+          <input
+            id="m-capacity"
+            inputMode="numeric"
+            value={capacity}
+            disabled={locked}
+            onChange={(e) => setCapacity(e.target.value)}
           />
         </div>
         <div>

@@ -39,7 +39,30 @@ describe("routes/events (storefront)", () => {
     const res = await app.inject({ method: "GET", url: "/api/events" });
     const { events } = res.json();
     expect(events.map((e: { id: string }) => e.id)).toEqual(["evt_soon", "evt_late"]);
-    expect(Object.keys(events[0]).sort()).toEqual(["id", "location", "name", "priceCents", "startsAt"]);
+    expect(Object.keys(events[0]).sort()).toEqual([
+      "availableSeats",
+      "id",
+      "location",
+      "name",
+      "priceCents",
+      "startsAt",
+    ]);
+    expect(events[0].availableSeats).toBe(5);
+  });
+
+  it("computes availableSeats counting pending and confirmed only", async () => {
+    await seedEvent("evt_seats", "published", 3);
+    await pool.query("UPDATE events SET capacity = 3 WHERE id = 'evt_seats'");
+    await pool.query(
+      `INSERT INTO tickets (id, event_id, user_id, buyer_email, code, price_cents, status) VALUES
+       ('tkt_1', 'evt_seats', 'usr_participant', 'participante@demo.catraca', 'SEAT0001', 4990, 'pending'),
+       ('tkt_2', 'evt_seats', 'usr_participant', 'participante@demo.catraca', 'SEAT0002', 4990, 'confirmed'),
+       ('tkt_3', 'evt_seats', 'usr_participant', 'participante@demo.catraca', 'SEAT0003', 4990, 'declined')`,
+    );
+    const app = await buildApp({ pool });
+    const res = await app.inject({ method: "GET", url: "/api/events" });
+    expect(res.statusCode).toBe(200);
+    expect(res.json().events[0].availableSeats).toBe(1);
   });
 
   it("ignores cookies and api keys", async () => {

@@ -53,6 +53,7 @@ Cada feature adiciona apenas arquivos com seu prefixo reservado (nunca edita arq
 - **Decisões arquiteturais (ADRs)**: `docs/decisions/ADR-NNN-<titulo>.md`
 - **PRD**: `docs/PRD.md`
 - **Módulo de eventos (F02)**: `apps/api/src/domain/events/owned-event.ts` (guard `findOwnedEvent`/`findOwnedEventOr404`), `apps/api/src/routes/{events,organizer-events}.ts`, `apps/web/src/pages/{Storefront,OrganizerEvents,EventManage}Page.tsx`
+- **Módulo de compra, concorrência e gateway (F03)**: `apps/api/migrations/003_tickets_and_payment_jobs.sql`, `apps/api/src/domain/gateway/simulated-gateway.ts`, `apps/api/src/domain/tickets/{index,reserve-seat,update-capacity,payment-poller}.ts`, `apps/api/src/routes/purchases.ts`, `apps/web/src/pages/MyTicketsPage.tsx`
 - **Estado do projeto**: `docs/prd_progress.json`
 - **Features (spec, plano, contrato e relatórios)**: `docs/F<ID>-<slug>/{spec.md, plan.md, contract.md, evals/eval-<ISO-ts>-<sha7>.md}`
 - **Template canônico de relatório de avaliação**: `docs/_templates/eval-report.md`

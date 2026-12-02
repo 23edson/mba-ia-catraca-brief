@@ -7,6 +7,7 @@ import {
 } from "./api";
 import { EventManagePage } from "./pages/EventManagePage";
 import { LoginPage } from "./pages/LoginPage";
+import { MyTicketsPage } from "./pages/MyTicketsPage";
 import { OrganizerEventsPage } from "./pages/OrganizerEventsPage";
 import { type AuthStatus, OrganizerGuard } from "./pages/OrganizerGuard";
 import { RegisterPage } from "./pages/RegisterPage";
@@ -76,27 +77,7 @@ export function App() {
       return <RegisterPage onSuccess={handleAuthSuccess} />;
     }
     if (pathname === "/meus-ingressos") {
-      if (status === "loading") return null;
-      if (!user) {
-        return (
-          <section>
-            <h1>Meus ingressos</h1>
-            <p>
-              Faça{" "}
-              <a href="/entrar" onClick={onNavigate("/entrar")}>
-                login
-              </a>{" "}
-              para consultar seus ingressos.
-            </p>
-          </section>
-        );
-      }
-      return (
-        <section>
-          <h1>Meus ingressos</h1>
-          <p>Nenhum ingresso comprado ainda.</p>
-        </section>
-      );
+      return <MyTicketsPage user={user} status={status} />;
     }
     if (isOrganizerRoute) {
       return (
@@ -105,7 +86,7 @@ export function App() {
         </OrganizerGuard>
       );
     }
-    return <StorefrontPage />;
+    return <StorefrontPage user={user} status={status} />;
   };
 
   return (

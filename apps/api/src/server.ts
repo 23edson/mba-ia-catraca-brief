@@ -9,6 +9,7 @@ async function main(): Promise<void> {
     pool,
     webDistPath: config.webDistPath,
     logger: true,
+    startPoller: true,
   });
 
   let shuttingDown = false;
