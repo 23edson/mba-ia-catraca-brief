@@ -46,6 +46,12 @@ export async function countOccupiedSeats(
 }
 
 export {
+  type CheckInFailureReason,
+  type CheckInInput,
+  type CheckInResult,
+  checkInTicket,
+} from "./check-in.js";
+export {
   CARD_NUMBER_RE,
   generateTicketCode,
   type ReservedTicket,
