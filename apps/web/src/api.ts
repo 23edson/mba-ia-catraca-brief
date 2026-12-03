@@ -129,6 +129,12 @@ export interface OrganizerEvent {
   updatedAt: string;
 }
 
+export type CancelledOrganizerEvent = OrganizerEvent & {
+  availableSeats: 0;
+  refundedTickets: number;
+  cancelledTickets: number;
+};
+
 export interface PublicEvent {
   id: string;
   name: string;
@@ -206,5 +212,10 @@ export const patchEvent = (id: string, input: Partial<NewEventInput>) =>
 export const publishEvent = (id: string) =>
   apiRequest<OrganizerEvent>(
     `/api/organizer/events/${encodeURIComponent(id)}/publish`,
+    json("POST"),
+  );
+export const cancelEvent = (id: string) =>
+  apiRequest<CancelledOrganizerEvent>(
+    `/api/organizer/events/${encodeURIComponent(id)}/cancel`,
     json("POST"),
   );
