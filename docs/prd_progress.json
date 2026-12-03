@@ -105,13 +105,13 @@
         "F04",
         "F05"
       ],
-      "status": "pending",
+      "status": "done",
       "cycles": 0,
       "failure_reason": null,
-      "report_path": null,
-      "started_at": null,
-      "updated_at": "2026-11-28T20:35:00Z",
-      "completed_at": null
+      "report_path": "docs/F06-checkin-painel/evals/eval-2026-12-03T23-11-52Z-617f864.md",
+      "started_at": "2026-12-03T22:53:06Z",
+      "updated_at": "2026-12-03T23:21:25Z",
+      "completed_at": "2026-12-03T23:21:25Z"
     }
   }
 }

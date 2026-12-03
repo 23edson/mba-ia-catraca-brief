@@ -180,6 +180,24 @@ export interface NewEventInput {
   priceCents: number;
 }
 
+export interface OrganizerDashboard {
+  eventId: string;
+  eventStatus: EventStatus;
+  confirmedCount: number;
+  pendingCount: number;
+  checkedInCount: number;
+  availableSeats: number;
+  revenueCents: number;
+  refundedCount: number;
+}
+
+export interface CheckInResponse {
+  admitted: boolean;
+  code: string;
+  message: string;
+  usedAt: string;
+}
+
 const json = (method: string, body?: unknown): RequestInit => ({
   method,
   ...(body === undefined ? {} : { body: JSON.stringify(body) }),
@@ -204,6 +222,15 @@ export const createEvent = (input: NewEventInput) =>
   apiRequest<OrganizerEvent>("/api/organizer/events", json("POST", input));
 export const getOrganizerEvent = (id: string) =>
   apiRequest<OrganizerEvent>(`/api/organizer/events/${encodeURIComponent(id)}`);
+export const getOrganizerDashboard = (id: string) =>
+  apiRequest<OrganizerDashboard>(
+    `/api/organizer/events/${encodeURIComponent(id)}/dashboard`,
+  );
+export const checkInEventTicket = (id: string, code: string) =>
+  apiRequest<CheckInResponse>(
+    `/api/organizer/events/${encodeURIComponent(id)}/check-in`,
+    json("POST", { code }),
+  );
 export const patchEvent = (id: string, input: Partial<NewEventInput>) =>
   apiRequest<OrganizerEvent>(
     `/api/organizer/events/${encodeURIComponent(id)}`,
