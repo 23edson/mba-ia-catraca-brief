@@ -1,6 +1,7 @@
 import { type FormEvent, useEffect, useState } from "react";
 import {
   ApiError,
+  cancelEvent,
   getOrganizerEvent,
   type OrganizerEvent,
   patchEvent,
@@ -21,9 +22,12 @@ export function EventManagePage({ id }: { id: string }) {
   const [capacity, setCapacity] = useState("");
   const [price, setPrice] = useState("");
   const [message, setMessage] = useState<string | null>(null);
+  const [confirmingCancel, setConfirmingCancel] = useState(false);
+  const [busy, setBusy] = useState(false);
 
   const load = (ev: OrganizerEvent) => {
     setEvent(ev);
+    setConfirmingCancel(false);
     setName(ev.name);
     setStartsAt(isoToLocalInput(ev.startsAt));
     setLocation(ev.location);
@@ -35,6 +39,7 @@ export function EventManagePage({ id }: { id: string }) {
   useEffect(() => {
     setEvent(null);
     setNotFound(false);
+    setConfirmingCancel(false);
     getOrganizerEvent(id)
       .then(load)
       .catch((err) => {
@@ -45,12 +50,15 @@ export function EventManagePage({ id }: { id: string }) {
 
   const run = async (action: () => Promise<OrganizerEvent>) => {
     setMessage(null);
+    setBusy(true);
     try {
       load(await action());
     } catch (err) {
       setMessage(
         err instanceof ApiError ? err.message : "Operação não concluída.",
       );
+    } finally {
+      setBusy(false);
     }
   };
 
@@ -138,10 +146,45 @@ export function EventManagePage({ id }: { id: string }) {
         </button>
       </form>
       {event.status === "draft" && (
-        <button type="button" onClick={() => run(() => publishEvent(id))}>
+        <button
+          type="button"
+          disabled={busy}
+          onClick={() => run(() => publishEvent(id))}
+        >
           Publicar
         </button>
       )}
+      {event.status === "published" &&
+        (!confirmingCancel ? (
+          <button
+            type="button"
+            disabled={busy}
+            onClick={() => {
+              setMessage(null);
+              setConfirmingCancel(true);
+            }}
+          >
+            Cancelar evento
+          </button>
+        ) : (
+          <div>
+            <p>Esta ação é irreversível. Deseja cancelar este evento?</p>
+            <button
+              type="button"
+              disabled={busy}
+              onClick={() => run(() => cancelEvent(id))}
+            >
+              Confirmar cancelamento
+            </button>{" "}
+            <button
+              type="button"
+              disabled={busy}
+              onClick={() => setConfirmingCancel(false)}
+            >
+              Voltar
+            </button>
+          </div>
+        ))}
     </section>
   );
 }
