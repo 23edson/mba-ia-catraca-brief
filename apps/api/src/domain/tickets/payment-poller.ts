@@ -41,7 +41,12 @@ export async function processDuePaymentJobs(
       [limit],
     );
 
-    for (const job of jobsRes.rows) {
+    // Sort by bytewise ticket_id ASC (matching COLLATE "C" in cancelEvent) to prevent row-lock inversions.
+    const orderedJobs = [...jobsRes.rows].sort((a, b) =>
+      a.ticket_id < b.ticket_id ? -1 : a.ticket_id > b.ticket_id ? 1 : 0,
+    );
+
+    for (const job of orderedJobs) {
       // R11: only transition pending tickets; late responses never overwrite cancelled/refunded.
       await client.query(
         `UPDATE tickets
