@@ -87,13 +87,13 @@
         "F02",
         "F03"
       ],
-      "status": "implemented",
+      "status": "done",
       "cycles": 0,
       "failure_reason": null,
-      "report_path": null,
+      "report_path": "docs/F05-cancelamento/evals/eval-2026-12-03T00-29-29Z-c2ea834.md",
       "started_at": "2026-12-02T23:15:05Z",
-      "updated_at": "2026-12-03T00:22:59Z",
-      "completed_at": null
+      "updated_at": "2026-12-03T01:23:00Z",
+      "completed_at": "2026-12-03T01:23:00Z"
     },
     "F06": {
       "name": "Check-in e Painel do Organizador",
