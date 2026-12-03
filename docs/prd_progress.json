@@ -71,13 +71,13 @@
         "F02",
         "F03"
       ],
-      "status": "implemented",
+      "status": "done",
       "cycles": 0,
       "failure_reason": null,
-      "report_path": null,
+      "report_path": "docs/F04-api-parceiros/evals/eval-2026-12-03T00-33-49Z-d1b94fe.md",
       "started_at": "2026-12-02T23:10:20Z",
-      "updated_at": "2026-12-03T00:28:24.003Z",
-      "completed_at": null
+      "updated_at": "2026-12-03T00:55:45Z",
+      "completed_at": "2026-12-03T00:55:45Z"
     },
     "F05": {
       "name": "Cancelamento de Eventos e Estorno Assíncrono",
